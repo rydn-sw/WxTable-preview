@@ -71,7 +71,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>WxTable 68.2</title>
+<title>WxTable 68.3</title>
 <link rel="icon" type="image/png" sizes="32x32" href="WxTable_favicon_32_v01.png">
 <script>(function() {
   var on = false;
@@ -98,7 +98,9 @@
 </script>
 <meta name="theme-color" content="#000000">
 <style>
-/* WxTable 68.2 (2026-11-28): Auto refresh and Refresh keep the tab on screen; no save when the page opens, so a
+/* WxTable 68.3 (2026-11-28): a sent link opens Locations only the first time this browser receives it; the same
+   link again (as Chrome's new tab page offers it) stays on the opening tab (JG: "Yes, make 68.3").
+   68.2 (2026-11-28): Auto refresh and Refresh keep the tab on screen; no save when the page opens, so a
    first visit stays one until a choice is made (JG: "Yes, make 68.2").
    68.1 (2026-11-28): the alert bar stays on screen at any zoom (JG: "It needs to work with any zoom, period"),
    see placeAb(); Options, Opens on: Table always (default) or the last tab used in this browser tab; a sent link still
@@ -2662,6 +2664,21 @@ function linkSay(t, bad) {
   l.classList.toggle("warn", !!bad);
 }
 let opening = false;
+const LINKS_KEY = "wxtable_links_v1";
+function linksKept() {
+  try {
+    const a = JSON.parse(localStorage.getItem(LINKS_KEY) || "[]");
+    return Array.isArray(a) ? a : [];
+  } catch (e) {
+    return [];
+  }
+}
+function linkKeep(code) {
+  try {
+    localStorage.setItem(LINKS_KEY, JSON.stringify(linksKept().filter((c) => c !== code).concat(code).slice(-100)));
+  } catch (e) {
+  }
+}
 async function openLink() {
   const m = LINK_RE.exec(location.hash);
   if (!m || opening) return;
@@ -2678,6 +2695,13 @@ async function openLink() {
   }
 }
 async function openLinkCode(code) {
+  if (linksKept().includes(code)) {
+    try {
+      history.replaceState(null, "", location.pathname + location.search);
+    } catch (e) {
+    }
+    return;
+  }
   linkSay("Opening the link sent to you…");
   let got = null, answered = false;
   try {
@@ -2703,6 +2727,7 @@ async function openLinkCode(code) {
     return;
   }
   if (!firstVisit) {
+    linkKeep(code);
     linkSay("");
     inbox = got;
     S.tab = "locs";
@@ -2715,6 +2740,7 @@ async function openLinkCode(code) {
     linkSay(`This link could not be opened: ${bad.join("; ")}.`, true);
     return;
   }
+  linkKeep(code);
   if (prof) {
     const set = JSON.parse(JSON.stringify(got.data.set));
     delete set.places;
@@ -3189,7 +3215,7 @@ function drawSets() {
     ["Auto refresh", sel("auto", AUTO_H.map((n) => ({ k: String(n), name: `Forecast every ${n} hours${n === 6 ? " (default)" : ""}` })), S.auto), `<span class="sec">While the page is on screen: a new forecast at most every ${S.auto} hours, a few minutes after a model run is expected (the times on the forecast line), not while you type or choose; Weather Service alerts checked every 10 minutes. Manual Refresh fetches at once. Fewer forecasts ask less of Open-Meteo, a free service.</span>`],
     // 67.15
     ...Object.entries(FT_STYLES).map(([k, v]) => [`${k} ${v}`, "<span></span>", ftSample(k)]),
-    ["Opens on", sel("opentab", [{ k: "table", name: "Table, always (default)" }, { k: "last", name: "The last tab used in this browser tab" }], S.openTab === "last" ? "last" : "table"), '<span class="sec">Which tab WxTable shows when it opens or reloads. A link sent to you still opens Locations, to show what was sent.</span>'],
+    ["Opens on", sel("opentab", [{ k: "table", name: "Table, always (default)" }, { k: "last", name: "The last tab used in this browser tab" }], S.openTab === "last" ? "last" : "table"), '<span class="sec">Which tab WxTable shows when it opens or reloads. A link sent to you opens Locations the first time, to show what was sent; the same link again opens as above.</span>'],
     // 68.1
     ["Climate tab", climSel("climsel"), '<span class="sec">Shown: each place you add also fetches 30 years of daily weather for this tab, a large data download. If you use this option, please consider a donation. Hidden: no climate data is downloaded.</span>'],
     // 67.17
@@ -3593,7 +3619,7 @@ $("privBtn").addEventListener("click", () => {
   b.classList.toggle("on", open);
   b.setAttribute("aria-expanded", String(open));
 });
-const VERSION = "0.68.2", VERSION_DATE = "2026-11-28";
+const VERSION = "0.68.3", VERSION_DATE = "2026-11-28";
 const SHOWN = VERSION.replace(/^0\./, "");
 $("brand").textContent = `WxTable ${SHOWN}`;
 $("aboutName").textContent = `WxTable™ v${SHOWN} · ${VERSION_DATE}`;
