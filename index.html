@@ -71,7 +71,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>WxTable 68.1</title>
+<title>WxTable 68.2</title>
 <link rel="icon" type="image/png" sizes="32x32" href="WxTable_favicon_32_v01.png">
 <script>(function() {
   var on = false;
@@ -98,7 +98,9 @@
 </script>
 <meta name="theme-color" content="#000000">
 <style>
-/* WxTable 68.1 (2026-11-28): the alert bar stays on screen at any zoom (JG: "It needs to work with any zoom, period"),
+/* WxTable 68.2 (2026-11-28): Auto refresh and Refresh keep the tab on screen; no save when the page opens, so a
+   first visit stays one until a choice is made (JG: "Yes, make 68.2").
+   68.1 (2026-11-28): the alert bar stays on screen at any zoom (JG: "It needs to work with any zoom, period"),
    see placeAb(); Options, Opens on: Table always (default) or the last tab used in this browser tab; a sent link still
    opens Locations (JG: "Add options for both, default is Always table unless sent link").
    67.18 (2026-11-24): usage counts for return visits and kiosk-type use, as GoatCounter events (JG: "I'm
@@ -3591,7 +3593,7 @@ $("privBtn").addEventListener("click", () => {
   b.classList.toggle("on", open);
   b.setAttribute("aria-expanded", String(open));
 });
-const VERSION = "0.68.1", VERSION_DATE = "2026-11-28";
+const VERSION = "0.68.2", VERSION_DATE = "2026-11-28";
 const SHOWN = VERSION.replace(/^0\./, "");
 $("brand").textContent = `WxTable ${SHOWN}`;
 $("aboutName").textContent = `WxTable™ v${SHOWN} · ${VERSION_DATE}`;
@@ -3622,7 +3624,8 @@ window.addEventListener("resize", () => {
   fitPlist();
 });
 {
-  const t = S.openTab === "last" ? ss.get("wxt_tab") : null;
+  const m = (ss.get("wxt_reload") || "").split(":"), again = !!m[0] && Date.now() - +m[1] < 12e4;
+  const t = again || S.openTab === "last" ? ss.get("wxt_tab") : null;
   S.tab = t && TABS[t] ? t : "table";
 }
 joinAdded();
@@ -3633,7 +3636,6 @@ drawLocs();
 drawClimCtl();
 refresh();
 showTab();
-save();
 try {
   useCounts();
 } catch (e) {
