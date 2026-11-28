@@ -71,7 +71,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>WxTable 67.18</title>
+<title>WxTable 68.1</title>
 <link rel="icon" type="image/png" sizes="32x32" href="WxTable_favicon_32_v01.png">
 <script>(function() {
   var on = false;
@@ -98,7 +98,10 @@
 </script>
 <meta name="theme-color" content="#000000">
 <style>
-/* WxTable 67.18 (2026-11-24): usage counts for return visits and kiosk-type use, as GoatCounter events (JG: "I'm
+/* WxTable 68.1 (2026-11-28): the alert bar stays on screen at any zoom (JG: "It needs to work with any zoom, period"),
+   see placeAb(); Options, Opens on: Table always (default) or the last tab used in this browser tab; a sent link still
+   opens Locations (JG: "Add options for both, default is Always table unless sent link").
+   67.18 (2026-11-24): usage counts for return visits and kiosk-type use, as GoatCounter events (JG: "I'm
    particularly interested in return visits and kiosk-type use"); see useCounts().
    67.17 (2026-11-24): the Climate tab is hidden unless chosen (Options, or the tab itself), and hidden, a place
    added fetches no climate data, about 235 of Open-Meteo's calls each (JG: "The climate tab can hidden"; "Options choice, hidden").
@@ -470,7 +473,7 @@ a { color:var(--lo); }
 .c.one .tri { position:static; font-size:11px; margin-left:-1px; }
 .c.one .tri.k1 { font-size:10px; }
 .empty { padding:16px 10px; font-size:14px; color:var(--sec); }
-#ab { position:fixed; left:0; right:0; bottom:0; padding:6px 8px; font-size:12px; color:#000; background:var(--hi); font-weight:600; cursor:pointer; z-index:5; }
+#ab { position:fixed; left:0; right:0; bottom:0; box-sizing:border-box; padding:6px 8px; font-size:12px; color:#000; background:var(--hi); font-weight:600; cursor:pointer; z-index:5; }
 #ab:empty { display:none; }
 #ab a { color:#000; text-decoration:underline; }
 /* the other tabs */
@@ -1193,6 +1196,7 @@ let S = {
   auto: "6",
   kiosk: false,
   climTab: "hidden",
+  openTab: "table",
   ftPos: "bottom",
   layout: "EB",
   lines: "g88",
@@ -1704,6 +1708,7 @@ function drawTable() {
   if (S.ft === "4") ftBand(t, ds);
   fit(true);
   $("ab").textContent = "";
+  placeAb();
   WXTA.decorate("ab", (n) => placeOf(n));
   drawPreviews();
 }
@@ -1750,6 +1755,24 @@ const busyTyping = () => {
   const a = document.activeElement;
   return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
 };
+const AB_BASE = window.visualViewport ? window.visualViewport.scale : 1;
+function placeAb() {
+  const vv = window.visualViewport, ab = $("ab");
+  if (!vv || !ab) return;
+  const k = Math.min(1, AB_BASE / vv.scale);
+  ab.style.left = vv.offsetLeft + "px";
+  ab.style.right = "auto";
+  ab.style.bottom = "auto";
+  ab.style.top = vv.offsetTop + vv.height + "px";
+  ab.style.width = vv.width / k + "px";
+  ab.style.transformOrigin = "0 0";
+  ab.style.transform = "scale(" + k + ") translateY(-100%)";
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", placeAb);
+  window.visualViewport.addEventListener("scroll", placeAb);
+}
+window.addEventListener("resize", placeAb);
 const USE_KEY = "wxtable_use_v1";
 const useSend = /* @__PURE__ */ (() => {
   const q = [];
@@ -2058,6 +2081,7 @@ function showTab() {
   Object.entries(TABS).forEach(([k, id]) => {
     $(id).hidden = S.tab !== k;
   });
+  ss.set("wxt_tab", S.tab);
   if (S.tab === "table") fit(true);
   if (S.tab === "about") drawDevice();
   if (S.tab === "locs") fitPlist();
@@ -3163,6 +3187,8 @@ function drawSets() {
     ["Auto refresh", sel("auto", AUTO_H.map((n) => ({ k: String(n), name: `Forecast every ${n} hours${n === 6 ? " (default)" : ""}` })), S.auto), `<span class="sec">While the page is on screen: a new forecast at most every ${S.auto} hours, a few minutes after a model run is expected (the times on the forecast line), not while you type or choose; Weather Service alerts checked every 10 minutes. Manual Refresh fetches at once. Fewer forecasts ask less of Open-Meteo, a free service.</span>`],
     // 67.15
     ...Object.entries(FT_STYLES).map(([k, v]) => [`${k} ${v}`, "<span></span>", ftSample(k)]),
+    ["Opens on", sel("opentab", [{ k: "table", name: "Table, always (default)" }, { k: "last", name: "The last tab used in this browser tab" }], S.openTab === "last" ? "last" : "table"), '<span class="sec">Which tab WxTable shows when it opens or reloads. A link sent to you still opens Locations, to show what was sent.</span>'],
+    // 68.1
     ["Climate tab", climSel("climsel"), '<span class="sec">Shown: each place you add also fetches 30 years of daily weather for this tab, a large data download. If you use this option, please consider a donation. Hidden: no climate data is downloaded.</span>'],
     // 67.17
     ["Times in", sel("tzsel", [{ k: "device", name: "Your device's time zone" }, { k: "place", name: "Each place's own time zone" }], S.tz === "place" ? "place" : "device"), `<span class="sec">Each place's own: watch, warning and advisory times in that place's time zone. Times that belong to no one place (when the forecast was made, 7 Day Precip's days) stay in your device's zone. The day and night halves in the table are always each place's own 6 AM to 6 PM.</span>`],
@@ -3223,6 +3249,10 @@ function drawSets() {
     refresh();
   };
   $("climsel").onchange = () => setClim($("climsel").value);
+  $("opentab").onchange = () => {
+    S.openTab = $("opentab").value === "last" ? "last" : "table";
+    save();
+  };
   $("lines").onchange = () => {
     S.lines = $("lines").value;
     save();
@@ -3561,7 +3591,7 @@ $("privBtn").addEventListener("click", () => {
   b.classList.toggle("on", open);
   b.setAttribute("aria-expanded", String(open));
 });
-const VERSION = "0.67.18", VERSION_DATE = "2026-11-24";
+const VERSION = "0.68.1", VERSION_DATE = "2026-11-28";
 const SHOWN = VERSION.replace(/^0\./, "");
 $("brand").textContent = `WxTable ${SHOWN}`;
 $("aboutName").textContent = `WxTable™ v${SHOWN} · ${VERSION_DATE}`;
@@ -3591,6 +3621,10 @@ window.addEventListener("resize", () => {
   fitClim();
   fitPlist();
 });
+{
+  const t = S.openTab === "last" ? ss.get("wxt_tab") : null;
+  S.tab = t && TABS[t] ? t : "table";
+}
 joinAdded();
 fillLayouts();
 fillAhead();
@@ -3599,6 +3633,7 @@ drawLocs();
 drawClimCtl();
 refresh();
 showTab();
+save();
 try {
   useCounts();
 } catch (e) {
