@@ -71,7 +71,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>WxTable 68.3</title>
+<title>WxTable 68.4</title>
 <link rel="icon" type="image/png" sizes="32x32" href="WxTable_favicon_32_v01.png">
 <script>(function() {
   var on = false;
@@ -98,7 +98,9 @@
 </script>
 <meta name="theme-color" content="#000000">
 <style>
-/* WxTable 68.3 (2026-11-28): a sent link opens Locations only the first time this browser receives it; the same
+/* WxTable 68.4 (2026-12-10): rows are always their smallest readable height, never stretched to fill the screen
+   (JG: "Why is there so much wasted space in rows?", then "Yes, make 68.4").
+   68.3 (2026-11-28): a sent link opens Locations only the first time this browser receives it; the same
    link again (as Chrome's new tab page offers it) stays on the opening tab (JG: "Yes, make 68.3").
    68.2 (2026-11-28): Auto refresh and Refresh keep the tab on screen; no save when the page opens, so a
    first visit stays one until a choice is made (JG: "Yes, make 68.2").
@@ -1731,8 +1733,7 @@ function fit(scrollToToday) {
   t.style.gridTemplateColumns = `${sz.nameW}px repeat(${nd * per}, ${cw}px)`;
   const vw = tw.clientWidth || window.innerWidth;
   t.style.paddingRight = Math.max(0, vw - sz.nameW - ahead() * per * cw) + "px";
-  const band = t.querySelector(".fband"), avail = window.innerHeight - $("strip").offsetHeight - $("livemsg").offsetHeight - $("fromlink").offsetHeight - $("ftrow").offsetHeight - 7 - Math.round(18 * TK) - (band ? band.offsetHeight : 0) - (tw.offsetHeight - tw.clientHeight), n = Math.max(1, chosen().length);
-  t.style.setProperty("--rh", Math.min(Math.round(sz.minRh * 1.5), Math.max(sz.minRh, Math.floor(avail / n))) + "px");
+  t.style.setProperty("--rh", sz.minRh + "px");
   if (scrollToToday) tw.scrollLeft = (nd - ahead()) * per * cw;
   navState();
 }
@@ -3619,7 +3620,7 @@ $("privBtn").addEventListener("click", () => {
   b.classList.toggle("on", open);
   b.setAttribute("aria-expanded", String(open));
 });
-const VERSION = "0.68.3", VERSION_DATE = "2026-11-28";
+const VERSION = "0.68.4", VERSION_DATE = "2026-12-10";
 const SHOWN = VERSION.replace(/^0\./, "");
 $("brand").textContent = `WxTable ${SHOWN}`;
 $("aboutName").textContent = `WxTable™ v${SHOWN} · ${VERSION_DATE}`;
