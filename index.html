@@ -71,7 +71,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>WxTable 68.4</title>
+<title>WxTable 68.5</title>
 <link rel="icon" type="image/png" sizes="32x32" href="WxTable_favicon_32_v01.png">
 <script>(function() {
   var on = false;
@@ -80,25 +80,35 @@
   } catch (e) {
   }
   window.WX_KIOSK = function(k) {
-    var l = document.getElementById("wxmanifest");
-    if (k && !l) {
+    var l = document.getElementById("wxmanifest"), href = k ? "WxTable_manifest_kiosk_v01.webmanifest" : "WxTable_manifest_v02.webmanifest";
+    if (!l) {
       l = document.createElement("link");
       l.id = "wxmanifest";
       l.rel = "manifest";
-      l.href = "WxTable_manifest_v01.webmanifest";
       document.head.appendChild(l);
     }
-    if (!k && l) l.parentNode.removeChild(l);
+    if (l.getAttribute("href") !== href) l.setAttribute("href", href);
   };
   window.WX_KIOSK(on);
+  window.WX_BIP = null;
   window.addEventListener("beforeinstallprompt", function(e) {
-    if (!document.getElementById("wxmanifest")) e.preventDefault();
+    e.preventDefault();
+    window.WX_BIP = e;
   });
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    window.addEventListener("load", function() {
+      navigator.serviceWorker.register("WxTable_sw_v01.js").catch(function() {
+      });
+    });
+  }
 })();
 </script>
 <meta name="theme-color" content="#000000">
 <style>
-/* WxTable 68.4 (2026-12-10): rows are always their smallest readable height, never stretched to fill the screen
+/* WxTable 68.5 (2026-12-10): Add to Home screen for everyone (Options, and a note over the table once, on the third
+   visit): the manifest always there, a service worker that keeps nothing, a 192 px icon; a pasted WxTable link opens
+   (JG: "the app is easily "lost" after a few days. Figure out a way to provide an "install"", then "Yes, mock it up").
+   68.4 (2026-12-10): rows are always their smallest readable height, never stretched to fill the screen
    (JG: "Why is there so much wasted space in rows?", then "Yes, make 68.4").
    68.3 (2026-11-28): a sent link opens Locations only the first time this browser receives it; the same
    link again (as Chrome's new tab page offers it) stays on the opening tab (JG: "Yes, make 68.3").
@@ -488,6 +498,7 @@ a { color:var(--lo); }
 .pane h2:first-child { margin-top:4px; }
 .sec { color:var(--sec); font-size:12px; }
 .sec:empty { display:none; }
+#homenote button + button { margin-left:0; }   /* 68.5: Add, then Close */
 .kiosk { max-width:640px; margin:6px 0 8px; padding-left:22px; }   /* Options: kiosk mode steps (0.67.14) */
 .kiosk li { margin:4px 0; }
 /* About: This device */
@@ -660,7 +671,7 @@ textarea { display:block; margin-top:6px; background:#000; color:#fff; border:1p
   <div class="row2">
     <input type="search" id="q" placeholder="Search: town, state or country" autocomplete="off" aria-label="Search for a town">
     <button class="btn" id="gps">Use GPS</button>
-    <input type="text" id="paste" placeholder="Paste a position (latitude, longitude)" autocomplete="off" aria-label="Paste a position">
+    <input type="text" id="paste" placeholder="Paste a position (latitude, longitude) or a WxTable link" autocomplete="off" aria-label="Paste a position or a WxTable link">
     <button class="info" id="pinfo" title="Paste the latitude and longitude of a place, copied from Google Maps, a GPS app or a website. Examples: 35.084, -106.651 | 35.084 N 106.651 W | 35°05'02&quot;N 106°39'04&quot;W | a Google Maps link with @35.084,-106.651">i</button>
   </div>
   <div class="hits" id="hits"></div>
@@ -685,7 +696,7 @@ textarea { display:block; margin-top:6px; background:#000; color:#fff; border:1p
   <div class="sec" id="smsg"></div>
 </div>
 
-<div id="pTable"><div class="from" id="fromlink" hidden><span>From a link: <b id="fromname"></b></span><button id="fromclose">Close</button></div><div class="ftrow" id="ftrow"><div class="ft" id="ft"></div><a href="#" class="refresh" id="refresh">Manual Refresh</a><a href="#" class="refresh" id="fullscr" hidden>Full screen</a></div><div class="tw" id="tw"><div class="t" id="t"></div></div></div>
+<div id="pTable"><div class="from" id="fromlink" hidden><span>From a link: <b id="fromname"></b></span><button id="fromclose">Close</button></div><div class="from" id="homenote" hidden><span>Keep WxTable handy: add it to your Home screen.</span><button id="homeadd">Add</button><button id="homeclose">Close</button></div><div class="pane" id="hnsteps" hidden style="padding:4px 10px 8px"></div><div class="ftrow" id="ftrow"><div class="ft" id="ft"></div><a href="#" class="refresh" id="refresh">Manual Refresh</a><a href="#" class="refresh" id="fullscr" hidden>Full screen</a></div><div class="tw" id="tw"><div class="t" id="t"></div></div></div>
 
 <div id="pExpl" class="pane" hidden>
   <div class="preview" id="xpreview"></div>
@@ -739,13 +750,18 @@ textarea { display:block; margin-top:6px; background:#000; color:#fff; border:1p
   <div class="sec" id="stamp"></div>
   <div class="sec" id="all"></div>
   </div>
+  <h2>Keep WxTable on your Home screen</h2>   <!-- 68.5 -->
+  <div class="sec" style="max-width:640px">An icon on your Home screen (or your computer's desktop) opens WxTable in its own window, without the browser's bars, with your places and settings. Nothing comes from an app store, and WxTable works the same without it.</div>
+  <div class="crow"><button class="btn" id="hadd">Add to Home screen</button></div>
+  <div class="sec" id="hdone" hidden style="max-width:640px">WxTable is open from its icon.</div>
+  <div id="hsteps" hidden></div>
   <h2>How to set up in kiosk mode</h2>   <!-- 0.67.14 (JG: "Under Options, add explanation at the bottom: How to set up in kiosk mode") -->
-  <div class="sec" style="max-width:640px">WxTable filling the screen and kept there, for a tablet or phone on a wall, a desk or a dashboard. WxTable needs no install; only for kiosk mode is it installed.</div>
-  <label class="ck" style="margin:6px 0 2px"><input type="checkbox" id="kiosk">Kiosk mode: let the browser offer to install WxTable</label>   <!-- 67.15 -->
-  <div class="sec" style="max-width:640px">Off (the default): WxTable does not invite the browser to offer an install. Turned off, it takes full effect the next time WxTable opens.</div>
+  <div class="sec" style="max-width:640px">WxTable filling the screen and kept there, for a tablet or phone on a wall, a desk or a dashboard.</div>
+  <label class="ck" style="margin:6px 0 2px"><input type="checkbox" id="kiosk">Kiosk mode: the icon opens WxTable full screen</label>   <!-- 67.15 -->
+  <div class="sec" style="max-width:640px">Off (the default): the icon opens WxTable in its own window, with the phone's status bar. Turn it on before adding the icon.</div>
   <ol class="kiosk">
     <li><b>Turn on Kiosk mode</b> (just above).</li>
-    <li><b>Install WxTable.</b> Open the browser's menu (Firefox or Chrome), and choose <b>Install</b> (or <b>Add to Home screen</b>).</li>
+    <li><b>Add WxTable to the Home screen</b> (Add to Home screen, just above).</li>
     <li><b>Open it from the Home screen.</b> Tap the WxTable icon. It fills the screen, without the browser's address bar.</li>
     <li><b>If the menu has no Install,</b> add it to the Home screen anyway, and tap <b>Full screen</b> on the forecast line each time you open it.</li>
     <li><b>Keep it on screen.</b> In the device's Settings, turn on <b>App pinning</b> (called <b>Screen pinning</b> on older Android; usually under Security). Then pin WxTable from the recent-apps screen. To unpin, the device can ask for your PIN.</li>
@@ -1833,6 +1849,7 @@ const ss = {
 function markReload(how) {
   ss.set("wxt_reload", how + ":" + Date.now());
 }
+let VISITS = 0;
 function useCounts() {
   const now = Date.now(), DAY = 864e5, mark = (ss.get("wxt_reload") || "").split(":");
   ss.del("wxt_reload");
@@ -1858,8 +1875,9 @@ function useCounts() {
       useSend("open-back-" + g[0], "Opened again after " + g[1]);
       useSend("open-since-" + a[0], "First opened " + a[1] + " ago");
     }
+    VISITS = u && u.first > 0 ? (u.n > 0 ? u.n : 1) + 1 : 1;
     try {
-      localStorage.setItem(USE_KEY, JSON.stringify({ first: u && u.first > 0 ? u.first : now, last: now }));
+      localStorage.setItem(USE_KEY, JSON.stringify({ first: u && u.first > 0 ? u.first : now, last: now, n: VISITS }));
     } catch (e) {
     }
     ss.set("wxt_run", String(now));
@@ -1990,6 +2008,100 @@ $("fullscr").addEventListener("click", (e) => {
 });
 ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, fullscrShow));
 fullscrShow();
+const HOME_KEY = "wxtable_home_v1";
+const homeGet = () => {
+  try {
+    return localStorage.getItem(HOME_KEY) || "";
+  } catch (e) {
+    return "";
+  }
+};
+const homeSet = (v) => {
+  try {
+    localStorage.setItem(HOME_KEY, v);
+  } catch (e) {
+  }
+};
+const homeDev = () => {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return "ios";
+  if (/Android/.test(ua)) return /Chrome\//.test(ua) && !/SamsungBrowser|Firefox|OPR\/|EdgA|YaBrowser|DuckDuckGo|; wv\)/.test(ua) ? "android-chrome" : "android-other";
+  return "computer";
+};
+function homeSteps() {
+  const d = homeDev(), apple = '<a href="https://support.apple.com/guide/iphone/bookmark-favorite-webpages-iph42ab2f3a7/ios" target="_blank" rel="noopener">Apple</a>', google = (p) => `<a href="https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3D${p}" target="_blank" rel="noopener">Google</a>`;
+  if (d === "ios") return `<ol class="kiosk">
+    <li><b>Bring your places.</b> The icon may start with no places. Tap <button class="btn" id="hcopy">Copy my places</button> and copy the link.<div class="sec" id="hcmsg"></div></li>
+    <li>Tap <b>Share</b> (in Safari it can be in the Page Menu), then <b>Add to Home Screen</b>, then <b>Add</b>. If Add to Home Screen is not in the list, scroll to the bottom, tap <b>Edit Actions</b>, and add it.</li>
+    <li><b>Open WxTable from its icon.</b> If it has no places, go to Locations and paste the link into <b>Paste a position</b>.</li></ol>
+    <div class="sec" style="max-width:640px">The steps on ${apple}'s page (Safari) and ${google("iOS")}'s (Chrome).</div>`;
+  if (d === "android-chrome") return `<ol class="kiosk">
+    <li>Tap <b>More</b> (⋮, right of the address bar), then <b>Install and create shortcut</b>, then <b>Install</b>.</li>
+    <li><b>Open WxTable from its icon.</b></li></ol>
+    <div class="sec" style="max-width:640px">The steps on ${google("Android")}'s page.</div>`;
+  return `<ol class="kiosk">
+    <li>Open the browser's menu and choose <b>Install</b> or <b>Add to Home screen</b> (the name differs between browsers).</li>
+    <li><b>Open WxTable from its icon.</b></li></ol>
+    <div class="sec" style="max-width:640px">Menu names differ between devices and versions. Firefox's own instructions: <a href="https://support.mozilla.org/kb/use-web-apps-firefox-android" target="_blank" rel="noopener">Firefox web apps</a>.</div>`;
+}
+function homeDraw() {
+  const app = FS.app();
+  $("hadd").hidden = app;
+  $("hdone").hidden = !app;
+  if (app) $("hsteps").hidden = true;
+}
+async function homeAdd(from) {
+  useSend("home-add-" + from, "Add to Home screen pressed (" + (from === "note" ? "the note" : "Options") + ")");
+  const e = window.WX_BIP;
+  if (e) {
+    window.WX_BIP = null;
+    try {
+      await e.prompt();
+      const c = await e.userChoice;
+      if (c && c.outcome === "accepted") {
+        homeSet("added");
+        $("homenote").hidden = true;
+        return;
+      }
+    } catch (err) {
+    }
+  }
+  const box = $(from === "note" ? "hnsteps" : "hsteps"), other = $(from === "note" ? "hsteps" : "hnsteps");
+  other.innerHTML = "";
+  other.hidden = true;
+  box.innerHTML = homeSteps() + (from === "note" ? '<button class="btn" id="hnclose">Close</button>' : "");
+  box.hidden = false;
+  if (from === "note") $("hnclose").addEventListener("click", () => {
+    box.innerHTML = "";
+    box.hidden = true;
+  });
+  const cp = $("hcopy");
+  if (cp) cp.addEventListener("click", async () => {
+    await sendLink("set", { name: "My places", desc: "", places: sendable(S.places) }, cp, $("hcmsg"), "My places");
+    cp.textContent = "Copy my places";
+  });
+  box.scrollIntoView({ block: "start" });
+}
+$("hadd").addEventListener("click", () => homeAdd("options"));
+$("homeadd").addEventListener("click", () => {
+  $("homenote").hidden = true;
+  homeAdd("note");
+});
+$("homeclose").addEventListener("click", () => {
+  $("homenote").hidden = true;
+});
+window.addEventListener("appinstalled", () => {
+  homeSet("added");
+  $("homenote").hidden = true;
+  useSend("home-installed", "Added to the Home screen");
+});
+function homeNote() {
+  if (FS.app() || VISITS < 3 || homeGet()) return;
+  homeSet("shown");
+  $("homenote").hidden = false;
+  useSend("home-note-shown", "Home screen note shown");
+}
+homeDraw();
 $("kiosk").checked = !!S.kiosk;
 $("kiosk").addEventListener("change", (e) => {
   S.kiosk = e.target.checked;
@@ -2868,6 +2980,26 @@ function readPaste(commit) {
     $("pmsg").textContent = "";
     return;
   }
+  const lk = /#s=([A-Za-z0-9]{8})(?![A-Za-z0-9])/.exec(v);
+  if (lk) {
+    if (!commit) {
+      $("pmsg").textContent = "A WxTable link: press Enter to open it.";
+      return;
+    }
+    $("paste").value = "";
+    $("pmsg").textContent = "";
+    try {
+      localStorage.setItem(LINKS_KEY, JSON.stringify(linksKept().filter((c) => c !== lk[1])));
+    } catch (e) {
+    }
+    try {
+      history.replaceState(null, "", location.pathname + location.search + "#s=" + lk[1]);
+    } catch (e) {
+      return;
+    }
+    openLink();
+    return;
+  }
   const ll = parsePos(v);
   if (!ll || Math.abs(ll[0]) > 90 || Math.abs(ll[1]) > 180) {
     $("pmsg").textContent = "Not a position this can read. Tap i for the forms it takes.";
@@ -3620,7 +3752,7 @@ $("privBtn").addEventListener("click", () => {
   b.classList.toggle("on", open);
   b.setAttribute("aria-expanded", String(open));
 });
-const VERSION = "0.68.4", VERSION_DATE = "2026-12-10";
+const VERSION = "0.68.5", VERSION_DATE = "2026-12-10";
 const SHOWN = VERSION.replace(/^0\./, "");
 $("brand").textContent = `WxTable ${SHOWN}`;
 $("aboutName").textContent = `WxTable™ v${SHOWN} · ${VERSION_DATE}`;
@@ -3667,6 +3799,7 @@ try {
   useCounts();
 } catch (e) {
 }
+homeNote();
 openLink();
 window.addEventListener("hashchange", () => {
   if (LINK_RE.test(location.hash)) openLink();
