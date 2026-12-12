@@ -71,7 +71,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>WxTable 68.5</title>
+<title>WxTable 68.7.1</title>
 <link rel="icon" type="image/png" sizes="32x32" href="WxTable_favicon_32_v01.png">
 <script>(function() {
   var on = false;
@@ -105,7 +105,16 @@
 </script>
 <meta name="theme-color" content="#000000">
 <style>
-/* WxTable 68.5 (2026-12-10): Add to Home screen for everyone (Options, and a note over the table once, on the third
+/* WxTable 68.7.1 (2026-12-12): the privacy policy in About says what Moving mode sends, and to whom (BigDataCloud),
+   in the words JG approved; policy version 6 (2026-12-12).
+   68.7 (2026-12-12): Moving mode (JG: "Build it into the next version"). On Locations,
+   Moving mode puts the device's GPS position at the top of the table, outlined in bright blue, named after the nearest
+   town, with a new forecast each time the device has moved the chosen miles (default 10); "Updating..." while that row
+   is not for the current position; the screen kept on; kept on next time unless unchecked;
+   NEW before its heading.
+   68.6 (2026-12-12): the version number in the title smaller (9 px, not bold)
+   (JG: "reduce the size of the version number in the title").
+   68.5 (2026-12-10): Add to Home screen for everyone (Options, and a note over the table once, on the third
    visit): the manifest always there, a service worker that keeps nothing, a 192 px icon; a pasted WxTable link opens
    (JG: "the app is easily "lost" after a few days. Figure out a way to provide an "install"", then "Yes, mock it up").
    68.4 (2026-12-10): rows are always their smallest readable height, never stretched to fill the screen
@@ -425,6 +434,7 @@ a { color:var(--lo); }
 .strip button { font-size:12px; padding:2px 8px; }
 .strip select { font-size:12px; padding:2px 4px; max-width:36vw; }   /* 24vw until 0.63: "E Basic graphics" was cut on upright phones */
 .strip .brand { font-weight:700; color:var(--hi); font-size:12px; margin-right:4px; cursor:pointer; }   /* opens About (0.52) */
+.strip .brand .bver { font-size:9px; font-weight:400; }   /* 68.6: the version number smaller than the name */
 .c.g { padding:0; }
 .c.g svg { display:block; }
 .c.eb { padding:2px 0 0 3px; }
@@ -522,6 +532,13 @@ a { color:var(--lo); }
 .son { color:#FFD400; font-weight:700; }
 .soff { color:#fff; font-weight:400; }
 .st .d { color:var(--sec); font-size:12px; margin-left:6px; }
+/* Moving mode (68.7): the GPS row outlined in bright blue; a small Updating... in its name cell while not live */
+.t .mvc { box-shadow:inset 0 3px 0 #2979FF, inset 0 -3px 0 #2979FF; }
+.t .mvc.mvl { box-shadow:inset 3px 0 0 #2979FF, inset 0 3px 0 #2979FF, inset 0 -3px 0 #2979FF; }
+.t .mvc.mvr { box-shadow:inset -3px 0 0 #2979FF, inset 0 3px 0 #2979FF, inset 0 -3px 0 #2979FF; }
+.t .mvc.todaycol { box-shadow:inset 2px 0 0 var(--hi), inset 0 3px 0 #2979FF, inset 0 -3px 0 #2979FF; }
+.t .nm.mvbusy::after { content:'Updating...'; position:absolute; left:4px; bottom:4px; background:#2979FF; color:#fff; font-size:10px; font-weight:400; line-height:13px; padding:0 4px; border-radius:3px; }
+
 /* places list, with a drag handle per row */
 .plist { margin-top:6px; columns:300px; column-gap:16px; }   /* as many columns as fit, reading down (0.52) */
 .plist.one { columns:auto; max-width:720px; }   /* one column when it fits the screen's height (0.64): no name squeezed */
@@ -683,6 +700,9 @@ textarea { display:block; margin-top:6px; background:#000; color:#fff; border:1p
   <div class="sec" id="pmsg"></div>
   <div id="sinbox" class="sinbox" hidden></div>   <!-- a set or profile sent as a link (0.65) -->
   <div class="sec" id="inmsg"></div>
+  <h2><span class="new">NEW</span> Moving mode</h2>   <!-- 68.7: JG: "Add a NEW pill before moving mode" -->
+  <div class="row2"><button class="btn st" id="mvon"></button><label class="sec">New forecast every <select id="mvmi" aria-label="Miles moved between new forecasts"><option value="5">5 miles</option><option value="10">10 miles</option><option value="25">25 miles</option><option value="50">50 miles</option></select></label><label class="ck"><input type="checkbox" id="mvkeep">Keep Moving mode on next time</label></div>
+  <div class="sec" id="mvmsg"></div>
   <h2>Locations</h2>
   <div class="row2"><button class="btn" id="nearme">Near me</button><span class="sec" id="nearmsg"></span><label class="ck"><input type="checkbox" id="twu">Weather Underground links</label><span class="sec">WU ↗ beside each place: its 10-day forecast</span></div>
   <div class="row2" style="margin:4px 0"><span class="sec">Checked places are in the table, and only they are sent by Send link. Drag ≡ to change the order.</span><button class="btn" id="lsend">Send link</button></div>
@@ -803,7 +823,7 @@ textarea { display:block; margin-top:6px; background:#000; color:#fff; border:1p
   <h2>License and privacy</h2>
   <div class="crow"><a class="btn" href="https://rydnsoftware.com/license/" target="_blank" rel="noopener">License</a> <button class="btn" id="privBtn" aria-expanded="false" aria-controls="priv">Privacy policy</button> <a class="btn" href="https://rydnsoftware.com/privacy/" target="_blank" rel="noopener">Privacy policy on rydnsoftware.com</a></div>
   <div id="priv" class="priv" hidden>   <!-- 0.65.1: word for word from Rydn License and Safety SPEC_v15.md, Appendix C -->
-  <h3>Rydn Privacy Policy, version 5 (2026-11-01)</h3>
+  <h3>Rydn Privacy Policy, version 6 (2026-12-12)</h3>
   <p>Rydn apps keep most of your information on your phone, and Rydn collects data only in the cases listed below: DoStack's sync server, the optional announcement list, the WxTable website (its visit count and its Send link service), and the ordinary web requests any host sees. We do not run ads or crash reporting, and we do not sell personal information. We do not share it either, except with the services that run these parts for us, named below: our email service provider, GoatCounter and Cloudflare. This page says, app by app, what is kept and what leaves your phone.</p>
   <p><b>All apps.</b> Nothing you enter in an app is sent to Rydn unless that app says so below. When you choose to export, share or email something, it goes where you send it (for example your Google Drive or an email you write). Some apps ask rydnsoftware.com whether a newer version exists; that request carries no personal information, but like any web request it reveals your device's IP address to the site's host (GitHub Pages). Every Rydn app allows Android's own backup, so your data can move with you to a new phone: if backup is on in your phone's settings, Android copies the app's data to your Google account. That is Google's service, under Google's policy; you can turn it off in Android's settings.</p>
   <p><b>Level Best.</b> Its only use of the internet is the update check described above; it has no account and sends nothing else. If you turn on Save locations and record a leveling, it keeps the place you type, your remarks, the tilt and, if you allow location, your GPS position, on the phone (and in Android's backup, if it is on). On Android 11 and older the monitor phone asks for location because Android requires it to find Bluetooth devices; Level Best does not use it for anything else. The two phones exchange tilt, a random ID and the phone model over a Bluetooth link that is not paired or encrypted, so a nearby phone could see the ID and read the tilt and phone model.</p>
@@ -811,7 +831,7 @@ textarea { display:block; margin-top:6px; background:#000; color:#fff; border:1p
   <p><b>Rydn Player.</b> Plays music from a folder you choose; files stay where they are. Keeps your star ratings, with file names and paths, on the phone. Reads the names of connected audio devices to pause when they disconnect; it does not keep or send them. Its only network request is the update check described above.</p>
   <p><b>DoStack.</b> Keeps your lists on the phone. If you create or enter a sync key, your lists (item text, list names and times) and a random device ID are sent over an encrypted connection to a server Rydn runs on Oracle Cloud, so your devices can share them. The server records the IP address and time of each connection. It is backed up nightly, encrypted, to Backblaze B2, and backups are kept for up to 90 days. Anyone with your sync key can read that list; keep it private. To have your server data deleted, email support@rydnsoftware.com with your key.</p>
   <p><b>Habits.</b> Keeps your plans, reminders and notes on the phone; reminders are scheduled on the phone. Nothing is sent to Rydn.</p>
-  <p><b>WxTable</b> (web, wxtable.rydnsoftware.com). Keeps your places and settings in your browser's own storage on your device, not in a cookie. To show the weather, your browser asks Open-Meteo and the US National Weather Service directly for the forecast, past weather and alerts at the places you list, so they see those positions and your device's IP address, under their own policies. Visits are counted by GoatCounter, which sets no cookie and stores no IP address: only daily totals of pages, browsers, systems, countries, languages and screen widths, and hourly totals of pages and the sites that linked to them. If you press Send link, the places (their names, positions and notes) or the profile you send are stored as plain text by a Rydn service on Cloudflare, behind a short code; anyone with the link can read them, and Cloudflare, like any web host, sees the address of the device that connects. A link is deleted after a year in which nobody opened it. To limit how many links can be made, the service counts each day's links under a scrambled (hashed) form of your device's network address, never the address itself, and deletes the counts after about two days. To have a link deleted sooner, email support@rydnsoftware.com with the link.</p>
+  <p><b>WxTable</b> (web, wxtable.rydnsoftware.com). Keeps your places and settings in your browser's own storage on your device, not in a cookie. To show the weather, your browser asks Open-Meteo and the US National Weather Service directly for the forecast, past weather and alerts at the places you list, so they see those positions and your device's IP address, under their own policies. If you turn on Moving mode, your browser also sends your device's GPS position to them each time you have moved the distance you chose, and to BigDataCloud for the name of the nearest town; BigDataCloud sees that position and your device's IP address, under its own policy. WxTable never saves your position and never sends it to Rydn. Visits are counted by GoatCounter, which sets no cookie and stores no IP address: only daily totals of pages, browsers, systems, countries, languages and screen widths, and hourly totals of pages and the sites that linked to them. If you press Send link, the places (their names, positions and notes) or the profile you send are stored as plain text by a Rydn service on Cloudflare, behind a short code; anyone with the link can read them, and Cloudflare, like any web host, sees the address of the device that connects. A link is deleted after a year in which nobody opened it. To limit how many links can be made, the service counts each day's links under a scrambled (hashed) form of your device's network address, never the address itself, and deletes the counts after about two days. To have a link deleted sooner, email support@rydnsoftware.com with the link.</p>
   <p><b>Tips.</b> Tips go through Stripe, on Stripe's own page. Rydn sees the amount and the email address you give Stripe, never your card details. Stripe's privacy policy applies.</p>
   <p><b>Websites and web versions.</b> The Rydn websites and web versions set no cookies and run no advertising, and none runs analytics except WxTable's visit count, described under WxTable. rydnsoftware.com is hosted by GitHub Pages, which, like any web host, sees the address of the device that visits and may keep it in its logs; the page that offers the downloads also asks GitHub for the list of releases, so GitHub sees that request too. A web version, such as DoStack's, stores what you enter and your settings in your browser's own storage on your device, not in a cookie, and keeps the record that you accepted the license there. It sends your lists to Rydn only if you turn on sync with a key, as the DoStack paragraph above says. Clearing the site's data in your browser removes all of it, including your acceptance. Tips (Stripe) and the optional announcement list (our email service provider) are separate services with their own policies and may set their own cookies on their own pages.</p>
   <p><b>Announcement emails (website only).</b> On rydnsoftware.com you can ask to receive an occasional email about new Rydn apps and releases. If you do, we collect your email address, and we keep the date and time you signed up and the date and time you confirmed. We send you a confirmation email first, and we email you only if you confirm. We use your address only to send these announcements. Our email service provider stores the list and sends the emails for us, under its own privacy policy; it may handle the list in other countries. We do not sell the list or give it to anyone else. Our emails include tracking: our email service provider records, against your address, when you open an email and when you click a link in it, and the links in our emails pass through its address before they reach the page. We use this only to see whether announcements are read. Every email has an unsubscribe link that works in one click, and we stop emailing you when you use it. We keep a record that you unsubscribed so you are not added again by mistake. To ask us to delete your address, including that record, email support@rydnsoftware.com. The Rydn apps never send us your email address for this list, and signing up is not needed to use any app.</p>
@@ -1277,6 +1297,7 @@ if (!Array.isArray(S.profiles)) S.profiles = [];
 if (!Array.isArray(S.sets)) S.sets = [];
 const ADDED = {};
 function placeOf(n) {
+  if (window.MVP && n === window.MVP.name) return window.MVP;
   const x = S.places.find((y) => y.name === n) || {};
   if (!x.wx) return W.places.find((p) => p.name === n) || null;
   if (!ADDED[n] || ADDED[n].src !== x.wx) {
@@ -1298,7 +1319,7 @@ const FAT = {
   up: '<svg class="fat" viewBox="0 0 14 12" width="12" height="10"><path d="M7 0 L14 7 H10 V12 H4 V7 H0 Z"/></svg>',
   dn: '<svg class="fat" viewBox="0 0 14 12" width="12" height="10"><path d="M7 12 L14 5 H10 V0 H4 V5 H0 Z"/></svg>'
 };
-const chosen = () => S.places.filter((x) => x.on && !x.del).map((x) => placeOf(x.name)).filter(Boolean);
+const chosen = () => (window.MVP ? [window.MVP] : []).concat(S.places.filter((x) => x.on && !x.del).map((x) => placeOf(x.name)).filter(Boolean));
 function joinAdded() {
   const A = window.WXA.places = window.WXA.places.filter((p) => !p.added);
   S.places.forEach((x) => {
@@ -1644,7 +1665,7 @@ function tableInto(t, past, P) {
   };
   t.className = "t l" + S.layout.slice(2) + (S.which === "both" ? "" : " " + S.which);
   t.style.setProperty("--line", lineColor());
-  t.innerHTML = `<div class="corner">${lay.corner()}</div>` + heads(ds) + P.map((p) => lay.name(p) + ds.map((iso) => lay.box(p, iso)).join("")).join("");
+  t.innerHTML = `<div class="corner">${lay.corner()}</div>` + heads(ds) + P.map((p) => p.gps ? mvMark([lay.name(p)].concat(ds.map((iso) => lay.box(p, iso)))) : lay.name(p) + ds.map((iso) => lay.box(p, iso)).join("")).join("");
   return ds;
 }
 const FT_PARTS = [{ m: "HRRR", what: "Next 2 days" }, { m: "GFS", what: "Later days" }];
@@ -1933,7 +1954,7 @@ async function alertCheck() {
   alertsAt = Date.now();
   let list, res;
   try {
-    list = W.places.map((p) => ({ name: p.name, lat: p.lat, lon: p.lon })).concat(S.places.filter((x) => x.wx && !x.del && !x.noAlerts && Number.isFinite(+x.lat) && Number.isFinite(+x.lon)).map((x) => ({ name: x.name, lat: x.lat, lon: x.lon, x })));
+    list = W.places.map((p) => ({ name: p.name, lat: p.lat, lon: p.lon })).concat(S.places.filter((x) => x.wx && !x.del && !x.noAlerts && Number.isFinite(+x.lat) && Number.isFinite(+x.lon)).map((x) => ({ name: x.name, lat: x.lat, lon: x.lon, x }))).concat(window.MVP ? [{ name: MVP.name, lat: MVP.lat, lon: MVP.lon }] : []);
     res = await Promise.allSettled(list.map((p) => {
       const ac = new AbortController(), t = setTimeout(() => ac.abort(), 1e4);
       return getJson(`https://api.weather.gov/alerts/active?point=${(+p.lat).toFixed(4)},${(+p.lon).toFixed(4)}`, { headers: { Accept: "application/geo+json" }, signal: ac.signal }).then((j) => (j.features || []).map((f) => Object.fromEntries(ALERT_KEEP.map((k) => {
@@ -2221,6 +2242,189 @@ function bearing(a, b) {
 }
 const wuUrl = (p) => `https://www.wunderground.com/forecast/${p.lat},${p.lon}`;
 let here = null;
+if (!["5", "10", "25", "50"].includes(S.mvMi)) S.mvMi = "10";
+if (S.mvKeep !== false) S.mvKeep = true;
+if (!S.mvKeep) S.mv = false;
+const MV = { watch: null, pos: null, fixAt: 0, at: null, wx: null, wxAt: 0, name: "", busy: false, stale: false, again: null, err: "", failed: false, lock: null };
+window.MVP = null;
+function mvPlace() {
+  if (!S.mv || !MV.wx) {
+    window.MVP = null;
+    return;
+  }
+  const x = MV.wx;
+  window.MVP = {
+    name: MV.name,
+    note: "GPS " + clock(MV.fixAt),
+    lat: MV.at.lat,
+    lon: MV.at.lon,
+    elevFt: x.elevFt,
+    days: x.days,
+    hours: x.hours,
+    src: x,
+    gps: true,
+    byDay: Object.fromEntries(WXDAY.rows(x.days, x.hours, WXDAY.now(x.tz), TODAY).map((r) => [r[0], r]))
+  };
+}
+function mvMark(cells) {
+  const last = cells.length - 1;
+  return cells.map((c, i) => c.replace(/^<div class="/, `<div class="mvc${i === 0 ? " mvl" + (MV.busy || MV.stale ? " mvbusy" : "") : ""}${i === last ? " mvr" : ""} `)).join("");
+}
+async function mvTown(p) {
+  try {
+    const j = await getJson(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.lat.toFixed(4)}&longitude=${p.lon.toFixed(4)}&localityLanguage=en`);
+    const town = j.locality || j.city, st = (j.principalSubdivisionCode || "").replace(/^US-/, "");
+    return town ? `${town}${st ? ", " + st : ""}` : "Here";
+  } catch (e) {
+    return "Here";
+  }
+}
+function mvAlerts(name, a) {
+  if (!S.mv || name !== MV.name) return;
+  try {
+    const A = window.WXA.places = window.WXA.places.filter((p) => !p.gps);
+    A.push({ name, alerts: a, offset: MV.wx.offset, gps: true });
+  } catch (e) {
+  }
+  drawTable();
+}
+const mvAlertGet = (p) => getJson(`https://api.weather.gov/alerts/active?point=${p.lat.toFixed(4)},${p.lon.toFixed(4)}`, { headers: { Accept: "application/geo+json" } }).then((j) => (j.features || []).map((f) => Object.fromEntries(ALERT_KEEP.map((k) => {
+  var _a;
+  return [k, (_a = f.properties[k]) != null ? _a : null];
+}))));
+function mvFix(p) {
+  if (!S.mv) return;
+  MV.pos = p;
+  MV.fixAt = Date.now();
+  MV.stale = false;
+  here = p;
+  MV.err = "";
+  if (!MV.at || MV.failed || miles(MV.at, p) >= +S.mvMi || Date.now() - MV.wxAt > +S.auto * 36e5) mvFetch(p);
+  else mvDraw();
+}
+async function mvFetch(p) {
+  if (MV.busy) {
+    MV.again = p;
+    return;
+  }
+  MV.busy = true;
+  mvDraw();
+  try {
+    const [wx, town] = await Promise.all([fetchForecast(p.lat, p.lon), mvTown(p)]);
+    if (!S.mv) {
+      MV.busy = false;
+      return;
+    }
+    const name = S.places.some((x) => x.name === town) ? town + " (GPS)" : town;
+    MV.wx = wx;
+    MV.name = name;
+    MV.at = p;
+    MV.wxAt = Date.now();
+    MV.failed = false;
+    mvAlertGet(p).then((a) => mvAlerts(name, a)).catch(() => {
+    });
+  } catch (e) {
+    MV.failed = true;
+    MV.err = `The forecast for this position did not arrive (${e.message}). WxTable tries again at the next position.`;
+  }
+  MV.busy = false;
+  if (MV.again) {
+    const q = MV.again;
+    MV.again = null;
+    if (!MV.at || MV.failed || miles(MV.at, q) >= +S.mvMi) return mvFetch(q);
+  }
+  mvDraw();
+}
+function mvDraw() {
+  mvPlace();
+  drawTable();
+  drawLocs();
+  mvCtl();
+}
+function mvCtl() {
+  $("mvon").innerHTML = `<span class="${S.mv ? "son" : "soff"}">Moving mode: ${S.mv ? "On" : "Off"}</span><span class="d">${S.mv ? "your position is the top row of the table, outlined in blue" : "press to put your position at the top of the table"}</span>`;
+  $("mvmi").value = S.mvMi;
+  $("mvkeep").checked = S.mvKeep;
+  const moved = MV.at && MV.pos ? Math.round(miles(MV.at, MV.pos)) : 0;
+  $("mvmsg").textContent = !S.mv ? "Reads GPS only while WxTable is on screen. Your position is never saved, and never sent with a link. The town name comes from BigDataCloud, which sees the position." : MV.err || (MV.busy ? "Updating..." : !MV.at ? "Waiting for a position from the browser..." : `${MV.name} · position ${clock(MV.fixAt)} · forecast ${clock(MV.wxAt)} · moved ${moved} of ${S.mvMi} miles since${MV.lock ? " · screen kept on" : ""}`);
+}
+const MVOPT = { enableHighAccuracy: false, maximumAge: 6e4, timeout: 6e4 };
+const mvPos = (pos) => mvFix({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+function mvNoPos(e) {
+  MV.err = `The browser did not give a position (${e.message}).`;
+  mvCtl();
+}
+function mvStart() {
+  if (!navigator.geolocation) MV.err = "This browser cannot give a position.";
+  else if (MV.watch == null) MV.watch = navigator.geolocation.watchPosition(mvPos, mvNoPos, MVOPT);
+  mvLock();
+  mvCtl();
+}
+function mvStop() {
+  if (MV.watch != null) navigator.geolocation.clearWatch(MV.watch);
+  Object.assign(MV, { watch: null, pos: null, at: null, wx: null, busy: false, stale: false, again: null, err: "", failed: false });
+  window.MVP = null;
+  mvUnlock();
+  try {
+    window.WXA.places = window.WXA.places.filter((p) => !p.gps);
+  } catch (e) {
+  }
+  drawTable();
+  drawLocs();
+  mvCtl();
+}
+async function mvLock() {
+  if (!S.mv || MV.lock || !("wakeLock" in navigator) || document.hidden) return;
+  try {
+    const lock = await navigator.wakeLock.request("screen");
+    if (!S.mv || MV.lock) {
+      lock.release().catch(() => {
+      });
+      return;
+    }
+    MV.lock = lock;
+    lock.addEventListener("release", () => {
+      if (MV.lock === lock) MV.lock = null;
+      mvCtl();
+    });
+  } catch (e) {
+    MV.lock = null;
+  }
+  mvCtl();
+}
+function mvUnlock() {
+  if (MV.lock) MV.lock.release().catch(() => {
+  });
+  MV.lock = null;
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !S.mv) return;
+  mvLock();
+  if (MV.wx) {
+    MV.stale = true;
+    mvDraw();
+  }
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(mvPos, mvNoPos, { enableHighAccuracy: false, maximumAge: 0, timeout: 6e4 });
+});
+$("mvon").addEventListener("click", () => {
+  S.mv = !S.mv;
+  save();
+  useSend(S.mv ? "moving-on" : "moving-off", S.mv ? "Moving mode turned on" : "Moving mode turned off");
+  if (S.mv) mvStart();
+  else mvStop();
+});
+$("mvmi").addEventListener("change", () => {
+  S.mvMi = $("mvmi").value;
+  save();
+  if (S.mv && MV.pos && MV.at && miles(MV.at, MV.pos) >= +S.mvMi) mvFetch(MV.pos);
+  else mvCtl();
+});
+$("mvkeep").addEventListener("change", () => {
+  S.mvKeep = $("mvkeep").checked;
+  save();
+});
+mvCtl();
+if (S.mv) mvStart();
 $("twu").addEventListener("change", () => {
   S.wu = $("twu").checked;
   save();
@@ -3752,9 +3956,9 @@ $("privBtn").addEventListener("click", () => {
   b.classList.toggle("on", open);
   b.setAttribute("aria-expanded", String(open));
 });
-const VERSION = "0.68.5", VERSION_DATE = "2026-12-10";
+const VERSION = "0.68.7.1", VERSION_DATE = "2026-12-12";
 const SHOWN = VERSION.replace(/^0\./, "");
-$("brand").textContent = `WxTable ${SHOWN}`;
+$("brand").innerHTML = `WxTable <span class="bver">${SHOWN}</span>`;
 $("aboutName").textContent = `WxTable™ v${SHOWN} · ${VERSION_DATE}`;
 $("strip").addEventListener("click", (e) => {
   const b = e.target.closest("[data-tab]");
