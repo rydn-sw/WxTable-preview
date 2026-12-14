@@ -71,7 +71,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>WxTable 68.7.1</title>
+<title>WxTable 68.8</title>
 <link rel="icon" type="image/png" sizes="32x32" href="WxTable_favicon_32_v01.png">
 <script>(function() {
   var on = false;
@@ -105,7 +105,11 @@
 </script>
 <meta name="theme-color" content="#000000">
 <style>
-/* WxTable 68.7.1 (2026-12-12): the privacy policy in About says what Moving mode sends, and to whom (BigDataCloud),
+/* WxTable 68.8 (2026-12-14): the temperature now, in today's box under the sky symbol (E Basic graphics), 16 px bold
+   white in the empty left part of the precip line, over the symbol's lower part when precip is shown; nothing moves
+   (JG: "NOTHING is going to change except the current temp is going to fit"; mockup v04 option A, "A is fine").
+   Open-Meteo's current reading when it is from this hour, else the hourly forecast for this hour.
+   68.7.1 (2026-12-12): the privacy policy in About says what Moving mode sends, and to whom (BigDataCloud),
    in the words JG approved; policy version 6 (2026-12-12).
    68.7 (2026-12-12): Moving mode (JG: "Build it into the next version"). On Locations,
    Moving mode puts the device's GPS position at the top of the table, outlined in bright blue, named after the nearest
@@ -442,6 +446,11 @@ a { color:var(--lo); }
 .c.eb .sky { flex:0 0 30px; display:block; height:24px; }
 .c.eb .ebt { display:flex; flex-direction:column; line-height:1.05; }
 .c.eb .ebt .lo { margin-left:0; }
+/* 68.8: the temperature now, today only; on top of the box (takes no space), centered under the symbol */
+.c.eb .now { position:absolute; left:3px; top:30.3px; width:30px; text-align:center; color:#fff; font-weight:800; font-size:16px; line-height:1;
+  pointer-events:none; font-variant-numeric:tabular-nums; white-space:nowrap;
+  text-shadow:0 0 2px #000, 0 0 2px #000, 0 0 3px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+.c.eb .now.wet { top:18.2px; }   /* precip shown: the precip line keeps its place; over the symbol's lower part */
 .strip .asof { margin-left:auto; color:var(--sec); font-size:10px; overflow:hidden; text-overflow:ellipsis; }
 /* forecast time (R65): when the forecast was made and when the next one is due, over the table */
 .ft { display:flex; flex-wrap:wrap; align-items:center; grid-gap:3px 12px;gap:3px 12px; padding:3px 4px; font-size:12px; color:var(--sec); }
@@ -1045,7 +1054,7 @@ window.WXDAY = {
       backup = true;
       return r;
     };
-    const fx = (list) => "/v1/forecast?latitude=" + list.map((p) => p.lat).join(",") + "&longitude=" + list.map((p) => p.lon).join(",") + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,weather_code&hourly=temperature_2m,precipitation_probability,wind_gusts_10m,precipitation,weather_code,cloud_cover&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=7&forecast_days=16";
+    const fx = (list) => "/v1/forecast?latitude=" + list.map((p) => p.lat).join(",") + "&longitude=" + list.map((p) => p.lon).join(",") + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,weather_code&hourly=temperature_2m,precipitation_probability,wind_gusts_10m,precipitation,weather_code,cloud_cover&current=temperature_2m&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=7&forecast_days=16";
     const KEEP = ["event", "severity", "urgency", "certainty", "onset", "effective", "ends", "expires", "headline", "senderName", "areaDesc"];
     const MODELS = [["ncep_hrrr_conus", "HRRR"], ["ncep_nbm_conus", "NBM"], ["ncep_gfs013", "GFS"]];
     const [F, A, R] = await Promise.all([
@@ -1070,6 +1079,7 @@ window.WXDAY = {
         elevFt: Math.round((d.elevation || 0) * 3.28084),
         offset: offStr(d.utc_offset_seconds || 0),
         tz: d.timezone || null,
+        cur: d.current && d.current.temperature_2m != null ? [d.current.time, rnd(d.current.temperature_2m)] : null,
         days: d.daily.time.map((t, i) => {
           var _a;
           return [
@@ -1099,11 +1109,11 @@ window.WXDAY = {
         source: backup ? "Open-Meteo (backup address)" : "Open-Meteo",
         pastDays: 7,
         live: true,
-        places: places.slice(0, n2).map((p, i) => ({ name: p.name, note: p.note, lat: p.lat, lon: p.lon, tz: D[i].tz, elevFt: D[i].elevFt, days: D[i].days, hours: D[i].hours }))
+        places: places.slice(0, n2).map((p, i) => ({ name: p.name, note: p.note, lat: p.lat, lon: p.lon, tz: D[i].tz, elevFt: D[i].elevFt, days: D[i].days, hours: D[i].hours, cur: D[i].cur }))
       };
       added.forEach((x, j) => {
         const d = D[n2 + j];
-        x.wx = { fetched: new Date(now).toISOString(), offset: d.offset, tz: d.tz, elevFt: d.elevFt, days: d.days, hours: d.hours };
+        x.wx = { fetched: new Date(now).toISOString(), offset: d.offset, tz: d.tz, elevFt: d.elevFt, days: d.days, hours: d.hours, cur: d.cur };
       });
       const slim = { fetched, places: places.map((p, i) => ({ name: p.name, days: WXDAY.rows(D[i].days, D[i].hours, null, null) })), day: 1 };
       if (L.cur && now - Date.parse(L.cur.fetched) >= HOUR) L.prev = L.cur;
@@ -1451,7 +1461,7 @@ const LAYOUTS = {
     corner: () => `${U()} · ${rainUnit()} · mph`,
     box: (p, iso) => {
       const [, hi, lo, pp, q, g] = p.byDay[iso] || NODAY, k = SKY(codeOf(p, iso));
-      return `<div class="c eb${dcls(iso)}" ${dayAt(p, iso)} title="${k ? SKYWORD[k] : ""}"><div class="ebtop">${k ? skySvg(k) : '<span class="sky"></span>'}<span class="ebt"><span class="hi">${T(hi)}${chgHi(p, iso, hi)}</span><span class="lo">${T(lo)}</span></span></div><div class="l2"><span>${iso < TODAY ? pastRain(q) : rain(pp, q, chgRain(p, iso, pp))}</span><span>${gust(g)}</span></div></div>`;
+      return `<div class="c eb${dcls(iso)}" ${dayAt(p, iso)} title="${k ? SKYWORD[k] : ""}${iso === TODAY ? nowTip(p) : ""}"><div class="ebtop">${k ? skySvg(k) : '<span class="sky"></span>'}<span class="ebt"><span class="hi">${T(hi)}${chgHi(p, iso, hi)}</span><span class="lo">${T(lo)}</span></span></div><div class="l2"><span>${iso < TODAY ? pastRain(q) : rain(pp, q, chgRain(p, iso, pp))}</span><span>${gust(g)}</span></div>${iso === TODAY ? nowTemp(p, wetShown(pp, q)) : ""}</div>`;
     },
     name: name2
   },
@@ -1472,6 +1482,28 @@ const LAYOUTS = {
   }
 };
 const ORDER = ["0.05", "0.07", "0.08", "0.09", "EB", "E"];
+function nowOf(p) {
+  const tz = p.tz || p.src && p.src.tz, hr = WXDAY.now(tz);
+  if (!hr || hr.slice(0, 10) !== TODAY) return null;
+  const got = Date.parse(p.src && p.src.fetched || W.fetched);
+  if (!(Date.now() - got <= 12 * 36e5)) return null;
+  const c = p.cur || p.src && p.src.cur;
+  if (Array.isArray(c) && c[1] != null && String(c[0]).slice(0, 13) === hr.slice(0, 13)) return { t: c[1], cur: true, at: String(c[0]) };
+  const r = (p.hours || []).find((x) => x[0] === hr);
+  return r && r[1] != null ? { t: r[1], cur: false, at: hr } : null;
+}
+const hm12 = (s) => {
+  const H = +s.slice(11, 13), M = s.slice(14, 16) || "00";
+  return `${H % 12 || 12}:${M} ${H < 12 ? "AM" : "PM"}`;
+};
+const nowTemp = (p, wet) => {
+  const n = nowOf(p);
+  return n ? `<span class="now${wet ? " wet" : ""}">${T(n.t)}°</span>` : "";
+};
+const nowTip = (p) => {
+  const n = nowOf(p);
+  return !n ? "" : n.cur ? ` · now ${T(n.t)}${U()} (Open-Meteo, ${hm12(n.at)})` : ` · now about ${T(n.t)}${U()} (forecast for this hour)`;
+};
 const codeOf = (p, iso) => {
   const r = p.byDay[iso];
   if (r && r[6] != null) return r[6];
@@ -2001,8 +2033,28 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     autoCheck();
     alertCheck();
+    nowUpdate();
   }
 });
+function nowUpdate() {
+  document.querySelectorAll(".c.eb.todaycol[data-p]").forEach((c) => {
+    const p = placeOf(c.dataset.p);
+    if (!p) return;
+    const old = c.querySelector(".now");
+    if (old) old.remove();
+    const pr = c.querySelector(".l2 > span"), html = nowTemp(p, !!(pr && pr.textContent.trim()));
+    if (html) c.insertAdjacentHTML("beforeend", html);
+    c.title = c.title.replace(/ · now .*$/, "") + nowTip(p);
+  });
+}
+let nowT = null;
+(function nowTick() {
+  clearTimeout(nowT);
+  nowT = setTimeout(() => {
+    if (!document.hidden) nowUpdate();
+    nowTick();
+  }, 36e5 - Date.now() % 36e5 + 5e3);
+})();
 const FS = {
   el: () => document.fullscreenElement || document.webkitFullscreenElement || null,
   can: () => {
@@ -2572,12 +2624,13 @@ async function omJson(path) {
   }
 }
 async function fetchForecast(lat, lon) {
-  const d = await omJson(`/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,weather_code&hourly=temperature_2m,precipitation_probability,wind_gusts_10m,precipitation,weather_code,cloud_cover&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=${W.pastDays || 7}&forecast_days=16`);
+  const d = await omJson(`/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,weather_code&hourly=temperature_2m,precipitation_probability,wind_gusts_10m,precipitation,weather_code,cloud_cover&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=${W.pastDays || 7}&forecast_days=16&current=temperature_2m`);
   const D = d.daily, H = d.hourly;
   return {
     fetched: (/* @__PURE__ */ new Date()).toISOString(),
     offset: offStr(d.utc_offset_seconds || 0),
     tz: d.timezone || null,
+    cur: d.current && d.current.temperature_2m != null ? [d.current.time, rnd(d.current.temperature_2m)] : null,
     elevFt: Math.round((d.elevation || 0) * 3.28084),
     days: D.time.map((t, i) => {
       var _a;
@@ -3956,7 +4009,7 @@ $("privBtn").addEventListener("click", () => {
   b.classList.toggle("on", open);
   b.setAttribute("aria-expanded", String(open));
 });
-const VERSION = "0.68.7.1", VERSION_DATE = "2026-12-12";
+const VERSION = "0.68.8", VERSION_DATE = "2026-12-14";
 const SHOWN = VERSION.replace(/^0\./, "");
 $("brand").innerHTML = `WxTable <span class="bver">${SHOWN}</span>`;
 $("aboutName").textContent = `WxTable™ v${SHOWN} · ${VERSION_DATE}`;
