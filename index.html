@@ -71,7 +71,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>WxTable 68.8</title>
+<title>WxTable 68.10</title>
 <link rel="icon" type="image/png" sizes="32x32" href="WxTable_favicon_32_v01.png">
 <script>(function() {
   var on = false;
@@ -105,7 +105,12 @@
 </script>
 <meta name="theme-color" content="#000000">
 <style>
-/* WxTable 68.8 (2026-12-14): the temperature now, in today's box under the sky symbol (E Basic graphics), 16 px bold
+/* WxTable 68.10 (2026-12-24): an iPhone icon keeps the ad-tracking number of the browser it came from, through the pasted
+   "Copy my places" link; privacy policy version 7 (2026-12-24); Moving mode waits a minute after a forecast that did not
+   arrive, instead of asking again at every new position.
+   68.9 (2026-12-24): the shared Rydn ad tracking (which ad brings devices that keep using WxTable), only when the
+   build puts its library in; see adStart(). About says so then, in the words JG approved ("Approve as drafted").
+   68.8 (2026-12-14): the temperature now, in today's box under the sky symbol (E Basic graphics), 16 px bold
    white in the empty left part of the precip line, over the symbol's lower part when precip is shown; nothing moves
    (JG: "NOTHING is going to change except the current temp is going to fit"; mockup v04 option A, "A is fine").
    Open-Meteo's current reading when it is from this hour, else the hourly forecast for this hour.
@@ -831,18 +836,18 @@ textarea { display:block; margin-top:6px; background:#000; color:#fff; border:1p
   </div>
   <h2>License and privacy</h2>
   <div class="crow"><a class="btn" href="https://rydnsoftware.com/license/" target="_blank" rel="noopener">License</a> <button class="btn" id="privBtn" aria-expanded="false" aria-controls="priv">Privacy policy</button> <a class="btn" href="https://rydnsoftware.com/privacy/" target="_blank" rel="noopener">Privacy policy on rydnsoftware.com</a></div>
-  <div id="priv" class="priv" hidden>   <!-- 0.65.1: word for word from Rydn License and Safety SPEC_v15.md, Appendix C -->
-  <h3>Rydn Privacy Policy, version 6 (2026-12-12)</h3>
-  <p>Rydn apps keep most of your information on your phone, and Rydn collects data only in the cases listed below: DoStack's sync server, the optional announcement list, the WxTable website (its visit count and its Send link service), and the ordinary web requests any host sees. We do not run ads or crash reporting, and we do not sell personal information. We do not share it either, except with the services that run these parts for us, named below: our email service provider, GoatCounter and Cloudflare. This page says, app by app, what is kept and what leaves your phone.</p>
+  <div id="priv" class="priv" hidden>   <!-- 0.65.1: word for word from Rydn License and Safety SPEC_v17.md, Appendix C -->
+  <h3>Rydn Privacy Policy, version 7 (2026-12-24)</h3>
+  <p>Rydn apps keep most of your information on your phone, and Rydn collects data only in the cases listed below: DoStack's sync server, the optional announcement list, the WxTable website (its visit count, its ad measurement and its Send link service), and the ordinary web requests any host sees. We do not run ads or crash reporting, and we do not sell personal information. We do not share it either, except with the services that run these parts for us, named below: our email service provider, GoatCounter and Cloudflare. This page says, app by app, what is kept and what leaves your phone.</p>
   <p><b>All apps.</b> Nothing you enter in an app is sent to Rydn unless that app says so below. When you choose to export, share or email something, it goes where you send it (for example your Google Drive or an email you write). Some apps ask rydnsoftware.com whether a newer version exists; that request carries no personal information, but like any web request it reveals your device's IP address to the site's host (GitHub Pages). Every Rydn app allows Android's own backup, so your data can move with you to a new phone: if backup is on in your phone's settings, Android copies the app's data to your Google account. That is Google's service, under Google's policy; you can turn it off in Android's settings.</p>
   <p><b>Level Best.</b> Its only use of the internet is the update check described above; it has no account and sends nothing else. If you turn on Save locations and record a leveling, it keeps the place you type, your remarks, the tilt and, if you allow location, your GPS position, on the phone (and in Android's backup, if it is on). On Android 11 and older the monitor phone asks for location because Android requires it to find Bluetooth devices; Level Best does not use it for anything else. The two phones exchange tilt, a random ID and the phone model over a Bluetooth link that is not paired or encrypted, so a nearby phone could see the ID and read the tilt and phone model.</p>
   <p><b>Voygr.</b> Uses your precise location while it is open or recording a trip, to show speed, heading, elevation and distance. A detailed position log stays on the phone for up to 7 days. Trip totals (no positions) stay until you reset them. Speed-limit databases are downloaded from GitHub without your position.</p>
   <p><b>Rydn Player.</b> Plays music from a folder you choose; files stay where they are. Keeps your star ratings, with file names and paths, on the phone. Reads the names of connected audio devices to pause when they disconnect; it does not keep or send them. Its only network request is the update check described above.</p>
   <p><b>DoStack.</b> Keeps your lists on the phone. If you create or enter a sync key, your lists (item text, list names and times) and a random device ID are sent over an encrypted connection to a server Rydn runs on Oracle Cloud, so your devices can share them. The server records the IP address and time of each connection. It is backed up nightly, encrypted, to Backblaze B2, and backups are kept for up to 90 days. Anyone with your sync key can read that list; keep it private. To have your server data deleted, email support@rydnsoftware.com with your key.</p>
   <p><b>Habits.</b> Keeps your plans, reminders and notes on the phone; reminders are scheduled on the phone. Nothing is sent to Rydn.</p>
-  <p><b>WxTable</b> (web, wxtable.rydnsoftware.com). Keeps your places and settings in your browser's own storage on your device, not in a cookie. To show the weather, your browser asks Open-Meteo and the US National Weather Service directly for the forecast, past weather and alerts at the places you list, so they see those positions and your device's IP address, under their own policies. If you turn on Moving mode, your browser also sends your device's GPS position to them each time you have moved the distance you chose, and to BigDataCloud for the name of the nearest town; BigDataCloud sees that position and your device's IP address, under its own policy. WxTable never saves your position and never sends it to Rydn. Visits are counted by GoatCounter, which sets no cookie and stores no IP address: only daily totals of pages, browsers, systems, countries, languages and screen widths, and hourly totals of pages and the sites that linked to them. If you press Send link, the places (their names, positions and notes) or the profile you send are stored as plain text by a Rydn service on Cloudflare, behind a short code; anyone with the link can read them, and Cloudflare, like any web host, sees the address of the device that connects. A link is deleted after a year in which nobody opened it. To limit how many links can be made, the service counts each day's links under a scrambled (hashed) form of your device's network address, never the address itself, and deletes the counts after about two days. To have a link deleted sooner, email support@rydnsoftware.com with the link.</p>
+  <p><b>WxTable</b> (web, wxtable.rydnsoftware.com). Keeps your places and settings in your browser's own storage on your device, not in a cookie. To show the weather, your browser asks Open-Meteo and the US National Weather Service directly for the forecast, past weather and alerts at the places you list, so they see those positions and your device's IP address, under their own policies. If you turn on Moving mode, your browser also sends your device's GPS position to them each time you have moved the distance you chose, and to BigDataCloud for the name of the nearest town; BigDataCloud sees that position and your device's IP address, under its own policy. WxTable never saves your position and never sends it to Rydn. Visits are counted by GoatCounter, which sets no cookie and stores no IP address: only daily totals of pages, browsers, systems, countries, languages and screen widths, and hourly totals of pages and the sites that linked to them. To learn which of our ads bring people who keep using WxTable, the app keeps a random number in your browser's own storage and sends it to a Rydn service on Cloudflare, with the ad that first brought you (or "none", or a note that you used WxTable before this measurement began), the kind of device (iPhone Safari, iPhone Home screen icon, Facebook or Instagram browser, Android, computer or other), each date you open the app (your device's own date, no time of day), and whether you add it to your Home screen. We do not store your name, email, location or network address with it. The number is not tied to you, but it is not anonymous either: for an ad with very few visitors, a device's first date, kind and ad could single it out. For ads on Facebook we also keep a count of arrivals for each Meta ad, not tied to any device. A device's rows are deleted when it has not been opened for 400 days. The service keeps no logs of its own; Cloudflare, like any web host, sees the address of the device that connects. To limit how many rows one address can send, the service counts each day's rows under a scrambled (hashed) form of the network address, never the address itself, and deletes the counts after about two days. If you press Send link, the places (their names, positions and notes) or the profile you send are stored as plain text by a Rydn service on Cloudflare, behind a short code; anyone with the link can read them, and Cloudflare, like any web host, sees the address of the device that connects. A link is deleted after a year in which nobody opened it. To limit how many links can be made, the service counts each day's links under a scrambled (hashed) form of your device's network address, never the address itself, and deletes the counts after about two days. To have a link deleted sooner, email support@rydnsoftware.com with the link.</p>
   <p><b>Tips.</b> Tips go through Stripe, on Stripe's own page. Rydn sees the amount and the email address you give Stripe, never your card details. Stripe's privacy policy applies.</p>
-  <p><b>Websites and web versions.</b> The Rydn websites and web versions set no cookies and run no advertising, and none runs analytics except WxTable's visit count, described under WxTable. rydnsoftware.com is hosted by GitHub Pages, which, like any web host, sees the address of the device that visits and may keep it in its logs; the page that offers the downloads also asks GitHub for the list of releases, so GitHub sees that request too. A web version, such as DoStack's, stores what you enter and your settings in your browser's own storage on your device, not in a cookie, and keeps the record that you accepted the license there. It sends your lists to Rydn only if you turn on sync with a key, as the DoStack paragraph above says. Clearing the site's data in your browser removes all of it, including your acceptance. Tips (Stripe) and the optional announcement list (our email service provider) are separate services with their own policies and may set their own cookies on their own pages.</p>
+  <p><b>Websites and web versions.</b> The Rydn websites and web versions set no cookies and run no advertising, and none runs analytics except WxTable's visit count and ad measurement, described under WxTable. rydnsoftware.com is hosted by GitHub Pages, which, like any web host, sees the address of the device that visits and may keep it in its logs; the page that offers the downloads also asks GitHub for the list of releases, so GitHub sees that request too. A web version, such as DoStack's, stores what you enter and your settings in your browser's own storage on your device, not in a cookie, and keeps the record that you accepted the license there. It sends your lists to Rydn only if you turn on sync with a key, as the DoStack paragraph above says. Clearing the site's data in your browser removes all of it, including your acceptance. Tips (Stripe) and the optional announcement list (our email service provider) are separate services with their own policies and may set their own cookies on their own pages.</p>
   <p><b>Announcement emails (website only).</b> On rydnsoftware.com you can ask to receive an occasional email about new Rydn apps and releases. If you do, we collect your email address, and we keep the date and time you signed up and the date and time you confirmed. We send you a confirmation email first, and we email you only if you confirm. We use your address only to send these announcements. Our email service provider stores the list and sends the emails for us, under its own privacy policy; it may handle the list in other countries. We do not sell the list or give it to anyone else. Our emails include tracking: our email service provider records, against your address, when you open an email and when you click a link in it, and the links in our emails pass through its address before they reach the page. We use this only to see whether announcements are read. Every email has an unsubscribe link that works in one click, and we stop emailing you when you use it. We keep a record that you unsubscribed so you are not added again by mistake. To ask us to delete your address, including that record, email support@rydnsoftware.com. The Rydn apps never send us your email address for this list, and signing up is not needed to use any app.</p>
   <p><b>Children.</b> Rydn apps are not directed to children under 13, and we do not knowingly collect their information.</p>
   <p><b>Changes and contact.</b> We will update this page and its version number when anything changes. Questions or requests: support@rydnsoftware.com.</p>
@@ -853,7 +858,7 @@ textarea { display:block; margin-top:6px; background:#000; color:#fff; border:1p
   <h2>Apps we like</h2>
   <div style="max-width:640px">Smoke: <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow</a> &bull; Wildfires with county alerts you set: <a href="https://www.watchduty.org/" target="_blank" rel="noopener">Watch Duty</a> &bull; Radar with flood alerts: <a href="https://myradar.com/" target="_blank" rel="noopener">MyRadar</a></div>
   <h2>Data</h2>
-  <div class="sec" style="font-size:13px;max-width:640px">Forecasts and past days: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a> (free for non-commercial use, with credit). Weather Service alerts: National Weather Service, <a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">api.weather.gov</a> (public domain); US only, so places elsewhere show none. The usual weather for each date, and the Climate tab: Open-Meteo Historical Weather API, 1991–2020. Forecast accuracy (Forecasting tab): WxTable's own research, 2026-10-24. Visits: counted by <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, without cookies and without anything that identifies you; your choices and places stay in this browser. Also counted the same way, as ranges: how long since this browser last and first opened WxTable (the two dates stay in this browser), and how long a screen stays on with Auto refresh.</div>
+  <div class="sec" style="font-size:13px;max-width:640px">Forecasts and past days: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a> (free for non-commercial use, with credit). Weather Service alerts: National Weather Service, <a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">api.weather.gov</a> (public domain); US only, so places elsewhere show none. The usual weather for each date, and the Climate tab: Open-Meteo Historical Weather API, 1991–2020. Forecast accuracy (Forecasting tab): WxTable's own research, 2026-10-24. Visits: counted by <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, without cookies and without anything that identifies you; your choices and places stay in this browser. Also counted the same way, as ranges: how long since this browser last and first opened WxTable (the two dates stay in this browser), and how long a screen stays on with Auto refresh.<span id="adsay" hidden> To learn which ads bring people who keep using WxTable, this page keeps a random number in your browser's own storage (not a cookie) and sends it to a Rydn service on Cloudflare, with the ad that brought you (if any) or a note that you used WxTable before, the kind of device, each date you open WxTable, and whether you add it to your Home screen. It is not tied to your name, email, location or network address. It is not anonymous: for an ad with very few visitors, a device could be picked out. The number is deleted after 400 days without a visit; clearing this site's data in your browser removes it from your device.</span></div>
   <h2>This device</h2>   <!-- at the end of About (JG, 2026-10-30) -->
   <div class="sec" style="font-size:13px;max-width:640px">What this browser reports about the device, and what the page can measure. WxTable adapts to the measured things (size, touch, settings), not to the device's name. It updates when you turn the device or change the window.</div>
   <div id="devPic" class="devpic"></div>
@@ -1026,12 +1031,16 @@ window.WXDAY = {
     }
   }
   let started = false;
-  const start = () => {
-    if (started) return;
-    started = true;
+  const run = () => {
     const s = document.createElement("script");
     s.textContent = document.getElementById("main").textContent;
     document.body.appendChild(s);
+  };
+  const start = () => {
+    if (started) return;
+    started = true;
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+    else run();
   };
   try {
     const BUNDLED = window.WXT, S = read(KEY) || {}, L = read(LIVE) || {};
@@ -1164,6 +1173,9 @@ window.WXDAY = {
   }
 })();
 </script>
+<script>window.WX_CAMPAIGN = "https://rydn-campaigns.rydn-campaigns.workers.dev";
+</script>
+<script src="rydn_campaign_v01.js"></script>
 <script type="text/plain" id="main">document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
@@ -1902,11 +1914,58 @@ const ss = {
 function markReload(how) {
   ss.set("wxt_reload", how + ":" + Date.now());
 }
+const ADS = window.WX_CAMPAIGN && window.RydnCampaign ? window.RydnCampaign : null;
+const adKeeps = () => {
+  try {
+    if (localStorage.getItem("rydn_campaign_v1")) return true;
+    localStorage.setItem("wxt_try", "1");
+    localStorage.removeItem("wxt_try");
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+function adStart(person) {
+  if (!ADS) return;
+  try {
+    const keeps = adKeeps();
+    $("adsay").hidden = !keeps;
+    if (!keeps) {
+      ADS.start({ app: "wxtable", endpoint: window.WX_CAMPAIGN, personOpen: false });
+      return;
+    }
+    let used = false;
+    try {
+      const u = JSON.parse(localStorage.getItem(USE_KEY) || "null");
+      used = !!u && u.first > 0;
+    } catch (e) {
+    }
+    if (/[?&]test=1(&|$)/.test(location.search)) ADS.markTest();
+    ADS.start({ app: "wxtable", endpoint: window.WX_CAMPAIGN, personOpen: person, existingUser: used });
+  } catch (e) {
+  }
+}
+function adHand() {
+  if (!ADS || !adKeeps()) return "";
+  const d = ADS.handoff();
+  return /^d=[A-Za-z0-9]{16}\.[1-9][0-9]{0,3}$/.test(d) ? "&" + d : "";
+}
+function adTake(link) {
+  if (ADS && adKeeps()) ADS.adopt(link);
+}
+function adBack() {
+  if (!ADS || S.kiosk) return;
+  ss.set("wxt_back", String(Date.now()));
+  adStart(true);
+}
 let VISITS = 0;
 function useCounts() {
   const now = Date.now(), DAY = 864e5, mark = (ss.get("wxt_reload") || "").split(":");
   ss.del("wxt_reload");
   const how = mark[0] && now - +mark[1] < 12e4 ? mark[0] : null;
+  const back = how === "auto" && now - +ss.get("wxt_back") < 12e4;
+  ss.del("wxt_back");
+  adStart(!how || back);
   const daily = (path, title) => {
     const k = "wxt_d_" + path, t = +ss.get(k);
     if (!(t > 0) || now - t >= DAY) {
@@ -2031,6 +2090,7 @@ function alertRedraw() {
 }
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
+    adBack();
     autoCheck();
     alertCheck();
     nowUpdate();
@@ -2150,7 +2210,7 @@ async function homeAdd(from) {
   });
   const cp = $("hcopy");
   if (cp) cp.addEventListener("click", async () => {
-    await sendLink("set", { name: "My places", desc: "", places: sendable(S.places) }, cp, $("hcmsg"), "My places");
+    await sendLink("set", { name: "My places", desc: "", places: sendable(S.places) }, cp, $("hcmsg"), "My places", adHand());
     cp.textContent = "Copy my places";
   });
   box.scrollIntoView({ block: "start" });
@@ -2167,6 +2227,7 @@ window.addEventListener("appinstalled", () => {
   homeSet("added");
   $("homenote").hidden = true;
   useSend("home-installed", "Added to the Home screen");
+  if (ADS && adKeeps()) ADS.step("home-screen");
 });
 function homeNote() {
   if (FS.app() || VISITS < 3 || homeGet()) return;
@@ -2297,7 +2358,8 @@ let here = null;
 if (!["5", "10", "25", "50"].includes(S.mvMi)) S.mvMi = "10";
 if (S.mvKeep !== false) S.mvKeep = true;
 if (!S.mvKeep) S.mv = false;
-const MV = { watch: null, pos: null, fixAt: 0, at: null, wx: null, wxAt: 0, name: "", busy: false, stale: false, again: null, err: "", failed: false, lock: null };
+const MV = { watch: null, pos: null, fixAt: 0, at: null, wx: null, wxAt: 0, name: "", busy: false, stale: false, again: null, err: "", failed: false, lock: null, retryAt: 0, retry: null, why: "" };
+const MV_WAIT = 6e4;
 window.MVP = null;
 function mvPlace() {
   if (!S.mv || !MV.wx) {
@@ -2350,6 +2412,11 @@ function mvFix(p) {
   MV.fixAt = Date.now();
   MV.stale = false;
   here = p;
+  if (MV.failed && !MV.busy && Date.now() < MV.retryAt) {
+    MV.err = MV.why;
+    mvDraw();
+    return;
+  }
   MV.err = "";
   if (!MV.at || MV.failed || miles(MV.at, p) >= +S.mvMi || Date.now() - MV.wxAt > +S.auto * 36e5) mvFetch(p);
   else mvDraw();
@@ -2359,6 +2426,7 @@ async function mvFetch(p) {
     MV.again = p;
     return;
   }
+  clearTimeout(MV.retry);
   MV.busy = true;
   mvDraw();
   try {
@@ -2376,8 +2444,17 @@ async function mvFetch(p) {
     mvAlertGet(p).then((a) => mvAlerts(name, a)).catch(() => {
     });
   } catch (e) {
+    if (!S.mv) {
+      MV.busy = false;
+      return;
+    }
     MV.failed = true;
-    MV.err = `The forecast for this position did not arrive (${e.message}). WxTable tries again at the next position.`;
+    MV.again = null;
+    MV.retryAt = Date.now() + MV_WAIT;
+    MV.err = MV.why = `The forecast for this position did not arrive (${e.message}). WxTable tries again in a minute.`;
+    MV.retry = setTimeout(() => {
+      if (S.mv && MV.failed && MV.pos && !document.hidden) mvFetch(MV.pos);
+    }, MV_WAIT);
   }
   MV.busy = false;
   if (MV.again) {
@@ -2414,6 +2491,7 @@ function mvStart() {
 }
 function mvStop() {
   if (MV.watch != null) navigator.geolocation.clearWatch(MV.watch);
+  clearTimeout(MV.retry);
   Object.assign(MV, { watch: null, pos: null, at: null, wx: null, busy: false, stale: false, again: null, err: "", failed: false });
   window.MVP = null;
   mvUnlock();
@@ -2767,7 +2845,7 @@ $("slist").addEventListener("click", (e) => {
   }
 });
 const LINKS = location.hostname === "127.0.0.1" ? "http://127.0.0.1:8787" : "https://wxtable-links.rydnsoftware.workers.dev";
-const LINK_RE = /^#s=([A-Za-z0-9]{8})$/;
+const LINK_RE = /^#s=([A-Za-z0-9]{8})(?:&d=[A-Za-z0-9.]*)?$/;
 let firstVisit = !!window.WX_FIRST;
 async function linkFetch(url, opts) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 1e4);
@@ -2789,7 +2867,7 @@ function linkError(r, j) {
   return "no answer from the link service. Check the connection and try again.";
 }
 const sendable = (list) => (list || []).filter((x) => !x.del && x.on).map(linkPlace);
-async function sendLink(kind, data, btn, msg, label) {
+async function sendLink(kind, data, btn, msg, label, tail = "") {
   if (btn.disabled) return;
   const pl = kind === "set" ? data.places : data.set && data.set.places;
   if (Array.isArray(pl) && !pl.length) {
@@ -2822,7 +2900,7 @@ async function sendLink(kind, data, btn, msg, label) {
     msg.innerHTML = `<span class="bad">Could not make the link: ${esc(linkError(r, j))}</span>`;
     return;
   }
-  const url = location.origin + location.pathname + "#s=" + j.code, cut = ok.cut ? ` Only the first ${WXCHECK.MAX} places were sent.` : "";
+  const url = location.origin + location.pathname + "#s=" + j.code + tail, cut = ok.cut ? ` Only the first ${WXCHECK.MAX} places were sent.` : "";
   if (navigator.share && document.documentElement.classList.contains("touch")) {
     try {
       await navigator.share({ title: "WxTable: " + label, text: `${label} in WxTable`, url });
@@ -3245,6 +3323,7 @@ function readPaste(commit) {
     }
     $("paste").value = "";
     $("pmsg").textContent = "";
+    adTake(v);
     try {
       localStorage.setItem(LINKS_KEY, JSON.stringify(linksKept().filter((c) => c !== lk[1])));
     } catch (e) {
@@ -4009,7 +4088,7 @@ $("privBtn").addEventListener("click", () => {
   b.classList.toggle("on", open);
   b.setAttribute("aria-expanded", String(open));
 });
-const VERSION = "0.68.8", VERSION_DATE = "2026-12-14";
+const VERSION = "0.68.10", VERSION_DATE = "2026-12-24";
 const SHOWN = VERSION.replace(/^0\./, "");
 $("brand").innerHTML = `WxTable <span class="bver">${SHOWN}</span>`;
 $("aboutName").textContent = `WxTable™ v${SHOWN} · ${VERSION_DATE}`;
